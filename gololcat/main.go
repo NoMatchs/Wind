@@ -5,47 +5,62 @@ import (
 	"flag"
 	"fmt"
 	"math"
+	"math/rand"
 	"os"
 	"strings"
+	"time"
+
+	"golang.org/x/term" // 新增：用于获取终端宽度
 )
 
 var (
-	freq    = flag.Float64("freq", 0.05, "色相变化频率，越大颜色变化越快")
-	spread  = flag.Float64("spread", 0.5, "每行之间色相偏移量，让多行颜色错开")
-	force   = flag.Bool("force", false, "强制输出彩色（默认自动检测终端）")
-	mode    = flag.String("mode", "truecolor", "颜色模式：truecolor / 256 / 16")
-	useBg   = flag.Bool("bg", false, "使用背景色模式（文字变黑，背景变彩色）")
-	version = flag.Bool("version", false, "显示版本号")
+	freq   = flag.Float64("freq", 0.1, "色相变化频率")
+	spread = flag.Float64("spread", 3.0, "每行色相偏移量")
+	force  = flag.Bool("force", false, "强制输出彩色")
+	useBg  = flag.Bool("bg", false, "背景色模式")
 )
 
-const appVersion = "1.1.0"
+const appVersion = "1.2.1"
 
 func main() {
 	flag.Parse()
-
-	if *version {
-		fmt.Println("gololcat", appVersion)
-		return
-	}
+	rand.Seed(time.Now().UnixNano())
 
 	useColor := *force || isTerminal()
 	files := flag.Args()
 
-	// 全局的色相偏移，保证多行甚至多文件之间颜色不重复
-	offset := 0.0
+	// 核心色相控制（从随机位置开始）
+	hue := rand.Float64()
 
-	// 如果没有文件参数，则读取标准输入 (stdin)
+	// 如果没有文件参数，生成硬件废话
 	if len(files) == 0 {
-		scanner := bufio.NewScanner(os.Stdin)
-		for scanner.Scan() {
-			colored, newOffset := rainbow(scanner.Text(), offset, useColor)
+		words := generateHardwareWords(100) // 生成足够长的文本
+		longText := strings.Join(words, " ")
+		
+		// 自动换行处理
+		termWidth := getTerminalWidth()
+		for len(longText) > 0 {
+			end := termWidth
+			if end > len(longText) {
+				end = len(longText)
+			}
+			line := longText[:end]
+			longText = longText[end:]
+			
+			// 清理行首空格
+			line = strings.TrimLeft(line, " ")
+			if line == "" {
+				continue
+			}
+
+			colored, newHue := rainbow(line, hue, useColor, termWidth)
 			fmt.Println(colored)
-			offset = newOffset + *spread
+			hue = newHue + *spread
 		}
 		return
 	}
 
-	// 如果有文件参数，遍历读取
+	// 如果有文件参数，读取文件
 	for _, file := range files {
 		lines, err := readLines(file)
 		if err != nil {
@@ -53,67 +68,72 @@ func main() {
 			continue
 		}
 		for _, line := range lines {
-			colored, newOffset := rainbow(line, offset, useColor)
+			colored, newHue := rainbow(line, hue, useColor, 0)
 			fmt.Println(colored)
-			offset = newOffset + *spread
+			hue = newHue + *spread
 		}
 	}
 }
 
-// rainbow 处理单行文本，根据 offset 生成渐变色
-func rainbow(line string, offset float64, useColor bool) (string, float64) {
+// rainbow 匹配截图的核心渐变算法
+func rainbow(line string, hue float64, useColor bool, termWidth int) (string, float64) {
 	if !useColor {
-		return line, offset
+		return line, hue
 	}
 
 	var sb strings.Builder
 
-	// 如果是背景色模式，先强制把文字颜色设为黑色
+	// 如果是背景色模式，文字强制变黑
 	if *useBg {
 		sb.WriteString("\x1b[30m")
 	}
 
+	currentHue := hue
 	for _, ch := range line {
-		h := math.Mod(offset*360, 360)
-		r, g, b := hsvToRgb(h, 1.0, 1.0)
-		sb.WriteString(colorCode(r, g, b))
+		// 核心算法：原版 lolcat 的频率控制
+		r, g, b := hsvToRgb(math.Mod(currentHue*360, 360), 1.0, 1.0)
+
+		prefix := "38"
+		if *useBg {
+			prefix = "48"
+		}
+
+		sb.WriteString(fmt.Sprintf("\x1b[%s;2;%d;%d;%dm", prefix, r, g, b))
 		sb.WriteRune(ch)
-		offset += *freq
+		currentHue += *freq / 10.0
 	}
 
-	// 重置所有颜色属性
+	// 如果是背景色模式，补齐右侧空格
+	if *useBg && termWidth > 0 && len(line) < termWidth {
+		spaces := strings.Repeat(" ", termWidth-len(line))
+		sb.WriteString(spaces)
+	}
+
 	sb.WriteString("\x1b[0m")
-	return sb.String(), offset
+	return sb.String(), currentHue
 }
 
-// colorCode 根据当前模式返回 ANSI 码（处理前景/背景）
-func colorCode(r, g, b int) string {
-	prefix := "38" // 默认前景色
-	if *useBg {
-		prefix = "48" // 背景色模式
-	}
+// --- 以下是辅助功能 ---
 
-	switch *mode {
-	case "16":
-		// 简单映射到 16 色
-		return fmt.Sprintf("\x1b[%dm", 30+basicColor(r, g, b))
-	case "256":
-		ri, gi, bi := r*5/255, g*5/255, b*5/255
-		code := 16 + 36*ri + 6*gi + bi
-		return fmt.Sprintf("\x1b[%s;5;%dm", prefix, code)
-	default: // truecolor
-		return fmt.Sprintf("\x1b[%s;2;%d;%d;%dm", prefix, r, g, b)
+func getTerminalWidth() int {
+	// 获取终端宽度，跨平台兼容
+	width, _, err := term.GetSize(int(os.Stdout.Fd()))
+	if err != nil || width <= 0 {
+		return 80 // 默认 80
 	}
+	return width
 }
 
-// readLines 读取文件所有行
+func isTerminal() bool {
+	return term.IsTerminal(int(os.Stdout.Fd()))
+}
+
 func readLines(path string) ([]string, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-
 	var lines []string
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
@@ -122,43 +142,10 @@ func readLines(path string) ([]string, error) {
 	return lines, scanner.Err()
 }
 
-// isTerminal 判断当前是否在终端里运行
-func isTerminal() bool {
-	fi, err := os.Stdout.Stat()
-	if err != nil {
-		return false
-	}
-	return (fi.Mode() & os.ModeCharDevice) != 0
-}
-
-// basicColor 把 RGB 粗略映射到 8 种基础前景色
-func basicColor(r, g, b int) int {
-	if r > 128 && g > 128 && b > 128 {
-		return 7
-	}
-	idx := 0
-	if r > g && r > b {
-		idx = 1
-	} else if g > r && g > b {
-		idx = 2
-	} else if b > r && b > g {
-		idx = 4
-	} else if r > 128 && g > 128 {
-		idx = 3
-	} else if r > 128 && b > 128 {
-		idx = 5
-	} else if g > 128 && b > 128 {
-		idx = 6
-	}
-	return idx
-}
-
-// hsvToRgb 把色相(0-360)、饱和度、亮度转成 RGB
 func hsvToRgb(h, s, v float64) (int, int, int) {
 	c := v * s
 	x := c * (1 - math.Abs(math.Mod(h/60.0, 2)-1))
 	m := v - c
-
 	var r, g, b float64
 	switch {
 	case h >= 0 && h < 60:
@@ -174,6 +161,17 @@ func hsvToRgb(h, s, v float64) (int, int, int) {
 	default:
 		r, g, b = c, 0, x
 	}
+	return int((r+m)*255), int((g+m)*255), int((b+m)*255)
+}
 
-	return int((r + m) * 255), int((g + m) * 255), int((b + m) * 255)
+// --- 硬件废话生成器 ---
+var adjectives = []string{"symmetric", "virtual", "optical", "digital", "wireless", "haptic", "solid state", "primary", "back-end", "cross-platform", "open-source", "neural", "quantum"}
+var nouns = []string{"hard drive", "SSD", "FTP circuit", "IB capacitor", "HTTP bus", "JBOD hard drive", "SMS array", "SSL bandwidth", "GB protocol", "UX paradigm", "RAM circuit", "AI firewall", "mobile agent"}
+
+func generateHardwareWords(n int) []string {
+	var words []string
+	for i := 0; i < n; i++ {
+		words = append(words, adjectives[rand.Intn(len(adjectives))], nouns[rand.Intn(len(nouns))])
+	}
+	return words
 }
