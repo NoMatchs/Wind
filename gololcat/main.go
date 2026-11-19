@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"golang.org/x/term" // 新增：用于获取终端宽度
+	"golang.org/x/term"
 )
 
 var (
@@ -19,8 +19,6 @@ var (
 	force  = flag.Bool("force", false, "强制输出彩色")
 	useBg  = flag.Bool("bg", false, "背景色模式")
 )
-
-const appVersion = "1.2.1"
 
 func main() {
 	flag.Parse()
@@ -32,12 +30,14 @@ func main() {
 	// 核心色相控制（从随机位置开始）
 	hue := rand.Float64()
 
-	// 如果没有文件参数，生成硬件废话
-	if len(files) == 0 {
-		words := generateHardwareWords(100) // 生成足够长的文本
+	// 获取标准输入状态，判断是否有管道输入
+	stat, _ := os.Stdin.Stat()
+	isPiped := (stat.Mode() & os.ModeCharDevice) == 0
+
+	// 1. 如果没有文件参数，且没有管道输入，生成硬件废话
+	if len(files) == 0 && !isPiped {
+		words := generateHardwareWords(100)
 		longText := strings.Join(words, " ")
-		
-		// 自动换行处理
 		termWidth := getTerminalWidth()
 		for len(longText) > 0 {
 			end := termWidth
@@ -46,13 +46,10 @@ func main() {
 			}
 			line := longText[:end]
 			longText = longText[end:]
-			
-			// 清理行首空格
 			line = strings.TrimLeft(line, " ")
 			if line == "" {
 				continue
 			}
-
 			colored, newHue := rainbow(line, hue, useColor, termWidth)
 			fmt.Println(colored)
 			hue = newHue + *spread
@@ -60,7 +57,18 @@ func main() {
 		return
 	}
 
-	// 如果有文件参数，读取文件
+	// 2. 如果有管道输入，处理管道数据（这里就是 cowsay 传过来的图案）
+	if isPiped {
+		scanner := bufio.NewScanner(os.Stdin)
+		for scanner.Scan() {
+			colored, newHue := rainbow(scanner.Text(), hue, useColor, 0)
+			fmt.Println(colored)
+			hue = newHue + *spread
+		}
+		return
+	}
+
+	// 3. 如果传了文件参数，读取文件
 	for _, file := range files {
 		lines, err := readLines(file)
 		if err != nil {
@@ -75,35 +83,28 @@ func main() {
 	}
 }
 
-// rainbow 匹配截图的核心渐变算法
 func rainbow(line string, hue float64, useColor bool, termWidth int) (string, float64) {
 	if !useColor {
 		return line, hue
 	}
 
 	var sb strings.Builder
-
-	// 如果是背景色模式，文字强制变黑
 	if *useBg {
 		sb.WriteString("\x1b[30m")
 	}
 
 	currentHue := hue
 	for _, ch := range line {
-		// 核心算法：原版 lolcat 的频率控制
 		r, g, b := hsvToRgb(math.Mod(currentHue*360, 360), 1.0, 1.0)
-
 		prefix := "38"
 		if *useBg {
 			prefix = "48"
 		}
-
 		sb.WriteString(fmt.Sprintf("\x1b[%s;2;%d;%d;%dm", prefix, r, g, b))
 		sb.WriteRune(ch)
 		currentHue += *freq / 10.0
 	}
 
-	// 如果是背景色模式，补齐右侧空格
 	if *useBg && termWidth > 0 && len(line) < termWidth {
 		spaces := strings.Repeat(" ", termWidth-len(line))
 		sb.WriteString(spaces)
@@ -113,13 +114,10 @@ func rainbow(line string, hue float64, useColor bool, termWidth int) (string, fl
 	return sb.String(), currentHue
 }
 
-// --- 以下是辅助功能 ---
-
 func getTerminalWidth() int {
-	// 获取终端宽度，跨平台兼容
 	width, _, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil || width <= 0 {
-		return 80 // 默认 80
+		return 80
 	}
 	return width
 }
@@ -164,7 +162,6 @@ func hsvToRgb(h, s, v float64) (int, int, int) {
 	return int((r+m)*255), int((g+m)*255), int((b+m)*255)
 }
 
-// --- 硬件废话生成器 ---
 var adjectives = []string{"symmetric", "virtual", "optical", "digital", "wireless", "haptic", "solid state", "primary", "back-end", "cross-platform", "open-source", "neural", "quantum"}
 var nouns = []string{"hard drive", "SSD", "FTP circuit", "IB capacitor", "HTTP bus", "JBOD hard drive", "SMS array", "SSL bandwidth", "GB protocol", "UX paradigm", "RAM circuit", "AI firewall", "mobile agent"}
 
