@@ -1,0 +1,240 @@
+{
+  "main": {
+    "id": "ab7643cc1d15b781",
+    "type": "split",
+    "children": [
+      {
+        "id": "6fbdc14f192b5cd7",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "c887cef9868dc20f",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "0d819d66f9c58ac78671fd227e0bdd29 1.jpg"
+              },
+              "icon": "lucide-image",
+              "title": "0d819d66f9c58ac78671fd227e0bdd29 1"
+            }
+          },
+          {
+            "id": "d62d80145e641179",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Code.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Code"
+            }
+          },
+          {
+            "id": "07c30346e576786f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "权儿指南.md",
+                "mode": "preview",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "权儿指南"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "08ee38c392386a65",
+    "type": "split",
+    "children": [
+      {
+        "id": "2cf3b92ba6a25a06",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "72e8b2859349bac1",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "f61685e018b24924",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "af41ecc8051aadd5",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 200
+  },
+  "right": {
+    "id": "8f8017948c876bbc",
+    "type": "split",
+    "children": [
+      {
+        "id": "a67ae9c2f851773c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a4380bbb7230b0f0",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "权儿指南.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "反向链接"
+            }
+          },
+          {
+            "id": "2bb4fc5eb7939a8c",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "霞儿指南/A_XiaEr_Guide/Code.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "出链"
+            }
+          },
+          {
+            "id": "5a50b8b293f1d317",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "c146438a5fa9d501",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "c1391ae29bec4ac6",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "霞儿指南/A_XiaEr_Guide/Code.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "大纲"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "d62d80145e641179",
+  "lastOpenFiles": [
+    "0d819d66f9c58ac78671fd227e0bdd29 1.jpg",
+    "Code.md",
+    "权儿指南.md",
+    "18f57c725f7393236cdf22c7c11727b2.jpg",
+    "7e4921160a7ad3d6b74ea8857ace4835.jpg",
+    "4ea61eec929e06cbff60e86aa8d32d06.jpg",
+    "Pasted image 20261124003418.png",
+    "9f0cee2464f761028af520ca6b293393.jpg",
+    "abf7f838594c2e68eb52294479fbb17c 1.jpg",
+    "abf7f838594c2e68eb52294479fbb17c.jpg",
+    "223f73493c54876621aa29cf9a670246.jpg",
+    "ded24fbabb33903c99974256b475ce49.jpg",
+    "97bcb0eb140bdba20f1be64b8cf8c0a1.jpg",
+    "c0a14aa761d45b7b45ca65974c7b535d 1.mp4",
+    "c0a14aa761d45b7b45ca65974c7b535d.mp4",
+    "未命名.base",
+    "霞儿指南/A_XiaEr_Guide/Code.md",
+    "霞儿指南/Untitled.md",
+    "未命名"
+  ]
+}
