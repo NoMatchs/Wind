@@ -1,0 +1,10 @@
+@'
+*.zip
+*.exe
+*.mp4
+node_modules/
+*.class
+'@ | Out-File -Encoding utf8 .gitignore
+
+git add .gitignore
+git commit -m "chore: ignore installers, media and build artifacts"
